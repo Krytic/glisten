@@ -6,22 +6,21 @@ from colorama import Fore, Style, Back
 from tqdm import tqdm
 
 class Logger():
-    def __init__(self, log_file_location: str='.log',
+    def __init__(self, log_file_location: str='log',
                        verbose_mode: bool=True,
                        line_length_break: int=72):
 
         self._logfile = log_file_location
         self._verbose = verbose_mode
-        self._write_to_disk = False
+        self._write_to_disk = True
         self._auto_line_length_break = line_length_break
+        self._logfile_pointer = open(self._logfile, 'w')
+        colorama.init()
 
     def get_max_line_length(self):
         return self._auto_line_length_break
 
     def __enter__(self):
-        colorama.init()
-        self._logfile_pointer = open(self._logfile, 'w')
-        self._write_to_disk = True
         return self
 
     def _log_to_disk(self, type, message):
@@ -66,7 +65,7 @@ class Logger():
         retobj = []
 
         for T in types:
-            if T not in ['deprecate', 'types']:
+            if T not in ['deprecate', 'types', 'get_max_line_length']:
                 if T[0] != "_":
                     retobj.append(T)
 
@@ -140,5 +139,4 @@ class Logger():
 
 
     def __exit__(self, exc_type, exc_value, traceback):
-        self._write_to_disk = False
         self._logfile_pointer.close()
